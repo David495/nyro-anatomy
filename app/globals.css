@@ -303,3 +303,9 @@ a {
 .auth-input::placeholder{color:#718096}
 .auth-input:focus{border-color:#55d6d0;box-shadow:0 0 0 3px rgba(85,214,208,.12)}
 .auth-input option{background:#17263b;color:#fff}
+
+
+.profile-input{width:100%;min-height:46px;border:1px solid #dbe4eb;border-radius:9px;background:#fff;padding:0 13px;color:#203146;font:inherit;font-size:14px;outline:none;transition:border-color .16s,box-shadow .16s}
+.profile-input:focus{border-color:#16b8a6;box-shadow:0 0 0 3px rgba(22,184,166,.12)}
+.profile-input::placeholder{color:#9aa7b3}
+.profile-input option{background:#fff;color:#203146}
