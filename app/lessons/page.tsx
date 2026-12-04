@@ -1,0 +1,5 @@
+import Link from "next/link";
+
+export default function LessonsPage() {
+  return <main className="min-h-screen bg-[#F4F7FA]"><header className="border-b border-slate-200 bg-white"><div className="container flex h-16 items-center justify-between"><Link href="/" className="font-black text-[#101B2D]">NYRO <span className="text-[#0B9D90]">ANATOMY</span></Link><Link href="/dashboard" className="text-sm font-semibold text-slate-500">Dashboard</Link></div></header><section className="container py-16"><p className="text-xs font-extrabold tracking-widest text-[#0B9D90]">STRUCTURED LEARNING</p><h1 className="mt-3 text-4xl font-black text-[#101B2D]">Lessons</h1><p className="mt-4 max-w-xl text-sm leading-7 text-slate-600">Anatomy lessons will be organised by region and system, with explanations, diagrams, learning objectives, and revision activities.</p><div className="mt-8 rounded-2xl border border-slate-200 bg-white p-7 text-sm text-slate-600">Lesson library and progress tracking will appear here once the content management system is connected.</div></section></main>;
+}
