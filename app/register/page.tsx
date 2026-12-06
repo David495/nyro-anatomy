@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { SiteChrome } from "@/components/site-chrome";
 import { signUp } from "./actions";
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ error?: string; message?: string }> }) {
   const p = await searchParams;
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#101B2D] px-5 py-12">
+    <SiteChrome>
+    <main className="grid flex-1 place-items-center px-5 py-12">
       <section className="w-full max-w-xl rounded-2xl border border-white/10 bg-[#17263B] p-7 text-white shadow-2xl sm:p-9">
         <Link href="/" className="text-xs font-extrabold tracking-[0.16em] text-[#55D6D0]">NYRO ANATOMY</Link>
         <h1 className="mt-7 text-3xl font-black">Start your journey.</h1>
@@ -30,5 +32,6 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         <p className="mt-6 text-center text-xs text-slate-400">Already registered? <Link href="/login" className="font-bold text-[#55D6D0]">Log in</Link></p>
       </section>
     </main>
+  </SiteChrome>
   );
 }
