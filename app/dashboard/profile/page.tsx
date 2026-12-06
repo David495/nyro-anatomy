@@ -18,7 +18,7 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
   ]);
 
   const fullName = profile?.full_name || String(userData.user?.user_metadata?.full_name || "");
-  const initials = fullName.split(/\\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "NA";
+  const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() || "NA";
   const email = userData.user?.email || "";
 
   return (
@@ -26,7 +26,7 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
       <Link href="/dashboard" className="back-link">← Dashboard</Link>
       <span className="eyebrow">YOUR STUDENT IDENTITY</span>
       <h1>My <em>profile.</em></h1>
-      <p className="inner-intro">Keep your academic details accurate. Your university and department will help organise institution-based learning communities and leaderboards.</p>
+      <p className="inner-intro">Keep your academic details accurate. Your university and department help organise institution-based learning communities and leaderboards.</p>
       <div className="profile-preview mb-6">
         <div className="profile-avatar">{initials}</div>
         <div className="min-w-0"><span className="eyebrow">NYRO ANATOMY STUDENT</span><h2>{fullName || "Student profile"}</h2><p className="break-all">{email}</p></div>
@@ -41,7 +41,7 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
         <label className="grid gap-2 text-sm font-bold text-slate-700 sm:col-span-2">Academic level<select name="academic_level" required defaultValue={profile?.academic_level || ""} className="profile-input"><option value="" disabled>Select your level</option>{levels.map((level) => <option key={level} value={level}>{level === "Postgraduate" ? level : level + " level"}</option>)}</select></label>
         <div className="sm:col-span-2"><button type="submit" className="button-primary w-full sm:w-auto">Save profile changes →</button></div>
       </form>
-      <div className="notice-panel mt-5"><strong>Your academic details are not subscription settings.</strong><p>Changing your university, faculty, department or level will not change your plan or subscription price. Your email address is managed by your sign-in account.</p></div>
+      <div className="notice-panel mt-5"><strong>Your academic details help organise your learning experience.</strong><p>Your university, faculty, department and academic level can be used to organise institution-based learning communities and leaderboards. Your email address is managed by your sign-in account.</p></div>
     </section>
   );
 }
