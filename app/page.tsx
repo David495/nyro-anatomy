@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HeroAnatomy from "@/components/hero-anatomy";
 
 const features = [
   { number: "01", icon: "◉", title: "Explore the human body", description: "Move through anatomical systems, isolate structures, and understand how every part connects.", tag: "3D ANATOMY LAB" },
@@ -41,11 +42,10 @@ export default function Home() {
               <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#16B8A6]" /> Built for students</span>
             </div>
           </div>
-          <div className="relative mx-auto flex w-full max-w-[470px] items-center justify-center py-4">
-            <div className="anatomy-orbit"><span className="orbit-dot one" /><span className="orbit-dot two" /><span className="orbit-dot three" />
-              <div className="relative z-10 flex flex-col items-center text-center"><div className="mb-5 grid h-24 w-24 place-items-center rounded-[28px] border border-[#55D6D0]/30 bg-[#16B8A6]/10 text-5xl font-black text-[#55D6D0] shadow-[0_0_70px_rgba(22,184,166,0.16)]">N</div><span className="text-[10px] font-bold tracking-[0.3em] text-[#55D6D0]">THE HUMAN BODY</span><span className="mt-2 text-xl font-bold tracking-tight text-white">A world to discover.</span><span className="mt-2 text-xs text-slate-400">Structure · Function · Connection</span></div>
-              <div className="absolute -left-3 top-[27%] rounded-lg border border-white/10 bg-[#17263B] px-3 py-2 text-[10px] font-semibold text-slate-200 shadow-xl">01 / EXPLORE</div>
-              <div className="absolute -right-5 bottom-[27%] rounded-lg border border-white/10 bg-[#17263B] px-3 py-2 text-[10px] font-semibold text-slate-200 shadow-xl">02 / UNDERSTAND</div>
+          <div className="relative mx-auto w-full max-w-[470px] py-4">
+            <HeroAnatomy />
+            <div className="mt-4 flex items-center justify-between px-1 text-[10px] font-semibold tracking-[.14em] text-slate-400">
+              <span>01 / EXPLORE</span><span className="text-[#55D6D0]">02 / UNDERSTAND</span>
             </div>
           </div>
         </div>
