@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 
 export async function signUp(formData: FormData) {
   const fullName = String(formData.get("full_name") ?? "").trim();
@@ -18,12 +19,11 @@ export async function signUp(formData: FormData) {
   if (password.length < 8) redirect("/register?error=Password%20must%20be%20at%20least%208%20characters");
 
   const supabase = await createClient();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/confirm?next=/dashboard`,
+      emailRedirectTo: `${getSiteUrl()}/auth/confirm?next=/dashboard`,
       data: { full_name: fullName, university, faculty, department, academic_level: academicLevel, account_type: "student" },
     },
   });
