@@ -3,7 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Environment } from "@react-three/drei";
 import { Suspense, useMemo, useState } from "react";
-import type { ThreeEvent } from "@react-three/fiber";
+import type { DragEvent } from "react";
 import * as THREE from "three";
 
 type Muscle = {
@@ -86,7 +86,7 @@ export default function AnatomyViewer() {
   const [message, setMessage] = useState("Drag a muscle from the tray onto the body, or select a highlighted muscle.");
   const active = muscles.find((muscle) => muscle.id === selected) ?? muscles[0];
 
-  function dropMuscle(event: React.DragEvent<HTMLDivElement>) {
+  function dropMuscle(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     const id = event.dataTransfer.getData("text/plain");
     if (!muscles.some((muscle) => muscle.id === id)) return;
