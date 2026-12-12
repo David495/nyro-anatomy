@@ -11,3 +11,7 @@ coverage
 *.log
 .DS_Store
 Thumbs.db
+
+# Large upstream anatomy source files are cached locally, never committed.
+.cache/
+tools/anatomy-source/*.json
