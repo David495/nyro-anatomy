@@ -72,10 +72,11 @@ const layerConfig: { id: Layer; label: string; color: string }[] = [
   { id: "vessels", label: "Arteries", color: "#d85c68" },
 ];
 
-function LoadedAnatomy({ selected, visible, onSelect }: {
+function LoadedAnatomy({ selected, visible, onSelect, onModelRadius }: {
   selected: string;
   visible: Record<Layer, boolean>;
   onSelect: (id: string) => void;
+  onModelRadius: (radius: number) => void;
 }) {
   const { scene } = useGLTF("/models/upper-limb/upper-limb.glb");
   const camera = useThree((state) => state.camera);
@@ -99,7 +100,11 @@ function LoadedAnatomy({ selected, visible, onSelect }: {
   }, [model]);
 
   useEffect(() => {
-    const distance = bounds.radius / Math.sin(THREE.MathUtils.degToRad(42 / 2)) * 1.35;
+    onModelRadius(bounds.radius);
+  }, [bounds.radius, onModelRadius]);
+
+  useEffect(() => {
+    const distance = bounds.radius / Math.sin(THREE.MathUtils.degToRad(42 / 2)) * 1.2;
     camera.position.set(distance * 0.8, distance * 0.42, distance);
     camera.near = Math.max(bounds.radius / 1000, 0.001);
     camera.far = bounds.radius * 12;
@@ -148,16 +153,18 @@ function LoadedAnatomy({ selected, visible, onSelect }: {
   );
 }
 
-function ModelLoader({ selected, visible, onSelect }: {
+function ModelLoader({ selected, visible, onSelect, onModelRadius }: {
   selected: string;
   visible: Record<Layer, boolean>;
   onSelect: (id: string) => void;
+  onModelRadius: (radius: number) => void;
 }) {
-  return <LoadedAnatomy selected={selected} visible={visible} onSelect={onSelect} />;
+  return <LoadedAnatomy selected={selected} visible={visible} onSelect={onSelect} onModelRadius={onModelRadius} />;
 }
 
 export default function AnatomyViewer() {
   const [selected, setSelected] = useState("Long head of biceps brachii.l");
+  const [modelRadius, setModelRadius] = useState(1.5);
   const [sourceStructures, setSourceStructures] = useState<Structure[]>([]);
 
   useEffect(() => {
@@ -198,6 +205,7 @@ export default function AnatomyViewer() {
     vessels: false,
   });
   const availableStructures = sourceStructures.length ? sourceStructures : structures;
+  const reportModelRadius = useMemo(() => (radius: number) => setModelRadius(radius), []);
   const active = availableStructures.find((item) => item.id === selected) ?? availableStructures[0];
   const grouped = layerConfig.map((layer) => ({
     ...layer,
@@ -260,16 +268,17 @@ export default function AnatomyViewer() {
                 <ambientLight intensity={1.3} />
                 <directionalLight position={[4, 7, 5]} intensity={2} castShadow />
                 <pointLight position={[-4, 2, -3]} intensity={1.1} color="#55d6d0" />
-                <ModelLoader selected={selected} visible={visible} onSelect={setSelected} />
+                <ModelLoader selected={selected} visible={visible} onSelect={setSelected} onModelRadius={reportModelRadius} />
                 <ContactShadows position={[0, 0, 0]} opacity={0.28} scale={4} blur={2.5} />
                 <OrbitControls
                   makeDefault
                   enablePan={false}
-                  minDistance={0.25}
-                  maxDistance={30}
+                  minDistance={modelRadius * 0.65}
+                  maxDistance={modelRadius * 4.5}
+                  zoomSpeed={0.5}
                   target={[0, 0, 0]}
                   enableDamping
-                  dampingFactor={0.08}
+                  dampingFactor={0.1}
                 />
               </Suspense>
             </Canvas>
