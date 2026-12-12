@@ -191,12 +191,55 @@ bone("ulna",
      [0.075, 0.055, 0.048, 0.052, 0.06],
      [((0.10, -0.02, 1.52), (0.13, 0.10, 0.15)), ((0.18, -0.02, 0.04), (0.08, 0.07, 0.09))])
 
-# Carpal cluster: individual short bones combined under the carpal study ID.
-carpal_parts = []
-for i, (x, z) in enumerate([(0.18, -0.10), (0.34, -0.12), (0.50, -0.11), (0.64, -0.09),
-                             (0.20, -0.29), (0.36, -0.31), (0.52, -0.30), (0.67, -0.27)]):
-    carpal_parts.append(uv_part("carpal_part", (x, 0.0, z), (0.075, 0.07, 0.09), "bones", MATS["bone"]))
-join_parts("carpals", "bones", MATS["bone"], carpal_parts)
+# Carpal bones: eight separately selectable structures (not one joined cluster).
+carpal_layout = [
+    ("scaphoid", 0.20, -0.10), ("lunate", 0.35, -0.10),
+    ("triquetrum", 0.50, -0.10), ("pisiform", 0.63, -0.08),
+    ("trapezium", 0.20, -0.28), ("trapezoid", 0.35, -0.29),
+    ("capitate", 0.50, -0.29), ("hamate", 0.65, -0.27),
+]
+for name, x, z in carpal_layout:
+    uv_part(name, (x, 0.0, z), (0.075, 0.07, 0.09), "bones", MATS["bone"])
+
+# Metacarpals and phalanges: each bone is an independent mesh with a stable ID.
+# The hand is a simplified spatial layout for layer-isolation and interaction tests.
+finger_rows = [
+    ("index", -0.08, 0.82),
+    ("middle", -0.20, 0.88),
+    ("ring", -0.32, 0.84),
+    ("little", -0.44, 0.77),
+]
+for digit, z, end_x in finger_rows:
+    bone(f"{digit}_metacarpal",
+         [(0.48, 0.0, z), (0.62, 0.0, z), (end_x, 0.0, z)],
+         [0.045, 0.052, 0.038],
+         [((0.49, 0.0, z), (0.05, 0.045, 0.055)),
+          ((end_x, 0.0, z), (0.045, 0.04, 0.05))])
+    p1 = end_x
+    p2 = p1 + 0.17
+    p3 = p2 + 0.14
+    bone(f"{digit}_proximal_phalanx",
+         [(p1, 0.0, z), (p1 + 0.08, 0.0, z), (p2, 0.0, z)],
+         [0.035, 0.032, 0.027],
+         [((p1, 0.0, z), (0.035, 0.032, 0.04))])
+    bone(f"{digit}_middle_phalanx",
+         [(p2, 0.0, z), (p2 + 0.07, 0.0, z), (p3, 0.0, z)],
+         [0.027, 0.025, 0.022])
+    bone(f"{digit}_distal_phalanx",
+         [(p3, 0.0, z), (p3 + 0.06, 0.0, z), (p3 + 0.11, 0.0, z)],
+         [0.022, 0.020, 0.014])
+
+# The thumb has two phalanges and a separate metacarpal.
+bone("thumb_metacarpal",
+     [(0.28, 0.02, -0.02), (0.43, 0.02, 0.04), (0.60, 0.02, 0.13)],
+     [0.05, 0.047, 0.036],
+     [((0.29, 0.02, -0.02), (0.055, 0.05, 0.06))])
+bone("thumb_proximal_phalanx",
+     [(0.60, 0.02, 0.13), (0.72, 0.02, 0.19), (0.82, 0.02, 0.23)],
+     [0.035, 0.032, 0.026])
+bone("thumb_distal_phalanx",
+     [(0.82, 0.02, 0.23), (0.92, 0.02, 0.27), (1.00, 0.02, 0.30)],
+     [0.027, 0.024, 0.016])
 
 # ------------------------------ MUSCLES -------------------------------------
 muscle("deltoid",
