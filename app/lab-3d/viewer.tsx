@@ -99,8 +99,11 @@ function LoadedAnatomy({ selected, visible, onSelect }: {
 
   useEffect(() => {
     for (const mesh of meshes) {
+      const sourceLayer = mesh.userData.nyro_layer as Layer | undefined;
       const structure = structures.find((item) => item.id === mesh.name);
-      mesh.visible = Boolean(structure && visible[structure.layer]);
+      mesh.visible = sourceLayer
+        ? visible[sourceLayer]
+        : Boolean(structure && visible[structure.layer]);
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const material of materials) {
         if (material instanceof THREE.MeshStandardMaterial) {
@@ -136,17 +139,51 @@ function ModelLoader({ selected, visible, onSelect }: {
 }
 
 export default function AnatomyViewer() {
-  const [selected, setSelected] = useState("biceps_brachii");
+  const [selected, setSelected] = useState("Long head of biceps brachii.l");
+  const [sourceStructures, setSourceStructures] = useState<Structure[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/models/upper-limb/structure-map.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("Unable to load the anatomical structure map.");
+        return response.json();
+      })
+      .then((data: { structures?: Array<{ id: string; name: string; layer: Layer }> }) => {
+        if (!active || !Array.isArray(data.structures)) return;
+        const mapped = data.structures.map((item) => {
+          const side = item.name.endsWith(".l") ? "Left" : item.name.endsWith(".r") ? "Right" : "";
+          const cleanName = item.name.replace(/\\.(l|r)$/i, "");
+          const region = item.layer === "bones"
+            ? (/phalanx|metacarpal|carpal|capitate|hamate|lunate|pisiform|scaphoid|trapez|triquetrum/i.test(cleanName) ? "Hand" : /clavicle|scapula/i.test(cleanName) ? "Pectoral girdle" : /humerus/i.test(cleanName) ? "Arm" : "Forearm")
+            : /hand|pollicis|digiti|minimi|lumbrical|interosse/i.test(cleanName) ? "Hand" : /deltoid|teres|supraspinatus|infraspinatus|subscapularis/i.test(cleanName) ? "Shoulder" : /triceps|biceps|brachialis|coracobrachialis/i.test(cleanName) ? "Arm" : "Forearm";
+          return {
+            id: item.id,
+            name: side ? cleanName + " (" + side + ")" : cleanName,
+            layer: item.layer,
+            region,
+            description: side
+              ? cleanName + " — " + side.toLowerCase() + "-side anatomical structure from the Z-Anatomy atlas."
+              : cleanName + " — anatomical structure from the Z-Anatomy atlas.",
+          };
+        });
+        setSourceStructures(mapped);
+        if (mapped.length) setSelected(mapped.find((item) => item.layer === "muscles")?.id ?? mapped[0].id);
+      })
+      .catch((error) => console.error(error));
+    return () => { active = false; };
+  }, []);
   const [visible, setVisible] = useState<Record<Layer, boolean>>({
     bones: true,
     muscles: true,
     nerves: false,
     vessels: false,
   });
-  const active = structures.find((item) => item.id === selected) ?? structures[0];
+  const availableStructures = sourceStructures.length ? sourceStructures : structures;
+  const active = availableStructures.find((item) => item.id === selected) ?? availableStructures[0];
   const grouped = layerConfig.map((layer) => ({
     ...layer,
-    items: structures.filter((item) => item.layer === layer.id),
+    items: availableStructures.filter((item) => item.layer === layer.id),
   }));
 
   return (
@@ -221,7 +258,7 @@ export default function AnatomyViewer() {
             </div>
           </div>
           <p className="mt-3 text-[11px] leading-5 text-slate-500">
-            Procedural educational prototype. The geometry is simplified and has not been clinically or anatomically validated. Use it to explore the layer controls and structure selection, not as a definitive anatomical reference.
+            Anatomical meshes derived from the Z-Anatomy atlas. Educational use only; consult course materials and qualified references for clinical decisions.
           </p>
         </section>
 
