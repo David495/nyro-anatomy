@@ -49,8 +49,8 @@ const namedNodes = nodes
   .filter((node) => node.name);
 const meshNodeNames = namedNodes.filter((node) => Number.isInteger(node.mesh));
 const unnamedMeshNodes = nodes
-  .map((node, index) => ({ index, mesh: node.mesh }))
-  .filter((node) => Number.isInteger(node.mesh) && !node.name?.trim());
+  .map((node, index) => ({ index, name: node.name?.trim() ?? "", mesh: node.mesh }))
+  .filter((node) => Number.isInteger(node.mesh) && !node.name);
 
 const accessors = document.accessors ?? [];
 let triangleCount = 0;
