@@ -16,6 +16,8 @@ from mathutils import Vector
 TARGETS = {
     "Bones of pectoral girdle": "bones",
     "Bones of upper limb": "bones",
+    "Right hand": "bones",
+    "Left hand": "bones",
     "Muscles of upper limb": "muscles",
     "Muscles of hand": "muscles",
 }
@@ -47,6 +49,20 @@ def world_bounds(obj):
     }
 
 
+def is_hand_bone(name):
+    """Keep only the 27 named skeletal elements in each hand collection."""
+    lower = name.casefold()
+    carpal_names = (
+        "capitate bone.", "hamate bone.", "lunate bone.", "pisiform bone.",
+        "scaphoid bone.", "trapezium bone.", "trapezoid bone.", "triquetrum bone.",
+    )
+    return (
+        any(token in lower for token in carpal_names)
+        or "metacarpal bone." in lower
+        or ("phalanx of" in lower and "finger of hand." in lower)
+    )
+
+
 def main():
     args = parse_args()
     records_by_name = {}
@@ -68,6 +84,8 @@ def main():
             branch_collection_counts[root_name] += 1
             direct_counts[root_name] += len(collection.objects) if collection == root else 0
             for obj in collection.objects:
+                if root_name in ("Right hand", "Left hand") and not is_hand_bone(obj.name):
+                    continue
                 if obj.type != "MESH":
                     continue
                 if not obj.data.polygons:
