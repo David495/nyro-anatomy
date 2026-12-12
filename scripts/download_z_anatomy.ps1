@@ -5,8 +5,10 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Cache = Join-Path $Root ".cache\z-anatomy"
 $Archive = Join-Path $Cache "Z-Anatomy.zip"
 $Extracted = Join-Path $Cache "source"
+$Inventory = Join-Path $Root "tools\anatomy-source\z-anatomy-inventory.json"
 $Url = "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip"
 $ExpectedSha256 = "E029688545627BD0214B269E1063143ABB580AAD72B2C2445D6D8A9A0D9DA736"
+$Blender = "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe"
 
 New-Item -ItemType Directory -Force -Path $Cache | Out-Null
 
@@ -28,15 +30,18 @@ if (-not (Test-Path $Extracted)) {
     Expand-Archive -Path $Archive -DestinationPath $Extracted -Force
 }
 
-$Blend = Get-ChildItem -Path $Extracted -Filter "Startup.blend" -File -Recurse |
-    Select-Object -First 1 -ExpandProperty FullName
+$Blend = Get-ChildItem -Path $Extracted -Filter "Startup.blend" -File -Recurse | Select-Object -First 1 -ExpandProperty FullName
+if (-not $Blend) { throw "Startup.blend was not found after extraction." }
 
-if (-not $Blend) {
-    throw "Startup.blend was not found after extraction."
+if (-not (Test-Path $Blender)) {
+    $BlenderCommand = Get-Command "blender.exe" -ErrorAction SilentlyContinue
+    if ($BlenderCommand) { $Blender = $BlenderCommand.Source }
+    else { throw "Blender 4.5 was not found. Edit the Blender path in this script." }
 }
 
-Write-Host ""
-Write-Host "Verified Z-Anatomy source:"
-Write-Host $Blend
-Write-Host ""
-Write-Host "Next: run scripts/inspect_z_anatomy.py against this file."
+Write-Host "Inspecting exact anatomical object names with Blender..."
+& $Blender --background $Blend --python (Join-Path $PSScriptRoot "inspect_z_anatomy.py") -- --output $Inventory
+if ($LASTEXITCODE -ne 0) { throw "Blender source inspection failed with exit code $LASTEXITCODE." }
+
+Write-Host "`nSource is verified and the inventory is ready:"
+Write-Host $Inventory
