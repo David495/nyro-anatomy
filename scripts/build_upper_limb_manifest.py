@@ -1,13 +1,9 @@
 """
-Build a compact, accurate upper-limb manifest from the Z-Anatomy Blender source.
+Build a compact upper-limb manifest from the complete Z-Anatomy collection branches.
 
-Run:
-  blender --background "C:/path/to/Startup.blend" --python scripts/build_upper_limb_manifest.py -- --output tools/anatomy-source/upper-limb-manifest.json
-
-Unlike the first inventory script, this walks the real collection tree and records
-only objects directly linked to collections in the selected upper-limb branches.
-It does not infer membership by recursively assigning every descendant to its
-parent collection.
+Only real mesh geometry is included. Empty mesh placeholders used as collection
+organisers are excluded. Objects in nested child collections inherit the category
+of their selected anatomical root collection.
 """
 import argparse
 import json
@@ -29,10 +25,7 @@ def parse_args():
     argv = sys.argv
     values = argv[argv.index("--") + 1:] if "--" in argv else []
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--output",
-        default="tools/anatomy-source/upper-limb-manifest.json",
-    )
+    parser.add_argument("--output", default="tools/anatomy-source/upper-limb-manifest.json")
     return parser.parse_args(values)
 
 
@@ -56,28 +49,41 @@ def world_bounds(obj):
 
 def main():
     args = parse_args()
-    memberships = {}
-    matched_collection_counts = {name: 0 for name in TARGETS}
-    matched_object_names = {}
+    records_by_name = {}
+    direct_counts = {name: 0 for name in TARGETS}
+    branch_collection_counts = {name: 0 for name in TARGETS}
+    branch_mesh_counts = {name: 0 for name in TARGETS}
+    excluded_empty_meshes = 0
 
+    # Find each exact anatomical root, then include its nested collections.
+    # This preserves the source hierarchy without matching broad name substrings.
+    roots = []
     for collection, path in walk_collection(bpy.context.scene.collection):
-        category = TARGETS.get(collection.name)
-        if not category:
-            continue
-        matched_collection_counts[collection.name] += len(collection.objects)
-        for obj in collection.objects:
-            if obj.type != "MESH":
-                continue
-            entry = matched_object_names.setdefault(
-                obj.name,
-                {"object": obj, "categories": set(), "source_collections": set()},
-            )
-            entry["categories"].add(category)
-            entry["source_collections"].add(path)
+        if collection.name in TARGETS:
+            roots.append((collection, path, TARGETS[collection.name]))
+
+    for root, root_path, category in roots:
+        root_name = root.name
+        for collection, path in walk_collection(root):
+            branch_collection_counts[root_name] += 1
+            direct_counts[root_name] += len(collection.objects) if collection == root else 0
+            for obj in collection.objects:
+                if obj.type != "MESH":
+                    continue
+                if not obj.data.polygons:
+                    excluded_empty_meshes += 1
+                    continue
+                branch_mesh_counts[root_name] += 1
+                entry = records_by_name.setdefault(
+                    obj.name,
+                    {"object": obj, "categories": set(), "source_collections": set()},
+                )
+                entry["categories"].add(category)
+                entry["source_collections"].add(path)
 
     records = []
-    for name in sorted(matched_object_names, key=str.casefold):
-        entry = matched_object_names[name]
+    for name in sorted(records_by_name, key=str.casefold):
+        entry = records_by_name[name]
         obj = entry["object"]
         records.append({
             "name": obj.name,
@@ -95,7 +101,10 @@ def main():
     payload = {
         "source": "Z-Anatomy / Models-of-human-anatomy / Startup.blend",
         "blender_version": bpy.app.version_string,
-        "collection_direct_object_counts": matched_collection_counts,
+        "collection_direct_object_counts": direct_counts,
+        "collection_branch_counts": branch_collection_counts,
+        "branch_mesh_object_counts": branch_mesh_counts,
+        "excluded_empty_mesh_count": excluded_empty_meshes,
         "object_count": len(records),
         "objects": records,
     }
@@ -105,16 +114,22 @@ def main():
     with open(output, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
 
-    print("\n=== COMPACT UPPER-LIMB MANIFEST ===")
-    print(f"Unique mesh objects: {len(records)}")
+    print("\n=== RECURSIVE UPPER-LIMB MANIFEST ===")
+    print(f"Unique anatomical mesh objects: {len(records)}")
     print(f"Bones: {sum('bones' in r['category'] for r in records)}")
     print(f"Muscles: {sum('muscles' in r['category'] for r in records)}")
-    print("Direct object links in target collections:")
-    for name, count in matched_collection_counts.items():
-        print(f"  {name}: {count}")
-    print("\nMesh names:")
+    print(f"Excluded empty mesh placeholders: {excluded_empty_meshes}")
+    print("Anatomical collection branches:")
+    for name in TARGETS:
+        print(
+            f"  {name}: {branch_collection_counts[name]} collections, "
+            f"{branch_mesh_counts[name]} mesh links "
+            f"({direct_counts[name]} direct root links)"
+        )
+    print("\nBone mesh names:")
     for record in records:
-        print(f"  [{','.join(record['category'])}] {record['name']} ({record['polygons']:,} faces)")
+        if "bones" in record["category"]:
+            print(f"  {record['name']} ({record['polygons']:,} faces)")
     print(f"\nManifest: {output}")
     print(f"Size: {os.path.getsize(output) / 1024:.1f} KB")
 
