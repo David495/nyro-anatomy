@@ -10,12 +10,13 @@ Coordinates: Z runs shoulder-to-hand; X is medial/lateral; Y is anterior/posteri
 import argparse
 import math
 import os
+import sys
 import bpy
 from mathutils import Vector
 
 # ---------------------------- CLI -------------------------------------------
 def output_path():
-    argv = bpy.context.argv if hasattr(bpy.context, "argv") else []
+    argv = sys.argv
     if "--" in argv:
         parser = argparse.ArgumentParser()
         parser.add_argument("--output", default="public/models/upper-limb/upper-limb.glb")
