@@ -35,7 +35,7 @@ while (offset + 8 <= buffer.length) {
   const chunk = buffer.subarray(offset, offset + length);
   chunks.push({ type, length });
   if (type === 0x4e4f534a) {
-    document = JSON.parse(chunk.toString("utf8").replace(/\\0+$/g, "").trim());
+    document = JSON.parse(chunk.toString("utf8").replace(/\0+$/g, "").trim());
   }
   offset += length;
 }
