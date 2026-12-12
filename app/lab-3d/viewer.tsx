@@ -104,10 +104,11 @@ function LoadedAnatomy({ selected, visible, onSelect, onModelRadius }: {
   }, [bounds.radius, onModelRadius]);
 
   useEffect(() => {
-    const distance = bounds.radius / Math.sin(THREE.MathUtils.degToRad(42 / 2)) * 1.2;
-    camera.position.set(distance * 0.8, distance * 0.42, distance);
-    camera.near = Math.max(bounds.radius / 1000, 0.001);
-    camera.far = bounds.radius * 12;
+    const distance = bounds.radius / Math.sin(THREE.MathUtils.degToRad(42 / 2)) * 1.12;
+    const viewDirection = new THREE.Vector3(0.8, 0.42, 1).normalize();
+    camera.position.copy(viewDirection.multiplyScalar(distance));
+    camera.near = Math.max(bounds.radius / 500, 0.001);
+    camera.far = bounds.radius * 10;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   }, [bounds, camera]);
@@ -273,9 +274,9 @@ export default function AnatomyViewer() {
                 <OrbitControls
                   makeDefault
                   enablePan={false}
-                  minDistance={modelRadius * 0.65}
-                  maxDistance={modelRadius * 4.5}
-                  zoomSpeed={0.5}
+                  minDistance={modelRadius * 1.15}
+                  maxDistance={modelRadius * 5}
+                  zoomSpeed={0.35}
                   target={[0, 0, 0]}
                   enableDamping
                   dampingFactor={0.1}
