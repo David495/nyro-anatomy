@@ -3,6 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 type Layer = "bones" | "muscles" | "nerves" | "vessels";
@@ -77,6 +78,7 @@ function LoadedAnatomy({ selected, visible, onSelect }: {
   onSelect: (id: string) => void;
 }) {
   const { scene } = useGLTF("/models/upper-limb/upper-limb.glb");
+  const camera = useThree((state) => state.camera);
   const model = useMemo(() => {
     const clone = scene.clone(true);
     clone.traverse((object) => {
@@ -88,6 +90,22 @@ function LoadedAnatomy({ selected, visible, onSelect }: {
     });
     return clone;
   }, [scene]);
+
+  const bounds = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3());
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    return { center, radius: Math.max(sphere.radius, 0.1) };
+  }, [model]);
+
+  useEffect(() => {
+    const distance = bounds.radius / Math.sin(THREE.MathUtils.degToRad(42 / 2)) * 1.35;
+    camera.position.set(distance * 0.8, distance * 0.42, distance);
+    camera.near = Math.max(bounds.radius / 1000, 0.001);
+    camera.far = bounds.radius * 12;
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [bounds, camera]);
 
   const meshes = useMemo(() => {
     const result: THREE.Mesh[] = [];
@@ -115,7 +133,7 @@ function LoadedAnatomy({ selected, visible, onSelect }: {
   }, [meshes, selected, visible]);
 
   return (
-    <group>
+    <group position={[-bounds.center.x, -bounds.center.y, -bounds.center.z]}>
       {meshes.map((mesh) => (
         <primitive
           key={mesh.uuid}
@@ -234,7 +252,7 @@ export default function AnatomyViewer() {
             </div>
             <Canvas
               shadows
-              camera={{ position: [4.2, 2.8, 6.2], fov: 42 }}
+              camera={{ position: [0, 0, 8], fov: 42 }}
               dpr={[1, 1.5]}
               gl={{ antialias: false, powerPreference: "low-power" }}
             >
@@ -247,9 +265,11 @@ export default function AnatomyViewer() {
                 <OrbitControls
                   makeDefault
                   enablePan={false}
-                  minDistance={2.5}
-                  maxDistance={9}
-                  target={[0.2, 1.65, 0]}
+                  minDistance={0.25}
+                  maxDistance={30}
+                  target={[0, 0, 0]}
+                  enableDamping
+                  dampingFactor={0.08}
                 />
               </Suspense>
             </Canvas>
