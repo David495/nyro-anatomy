@@ -5,7 +5,7 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Cache = Join-Path $Root ".cache\z-anatomy"
 $Archive = Join-Path $Cache "Z-Anatomy.zip"
 $Extracted = Join-Path $Cache "source"
-$Inventory = Join-Path $Root "tools\anatomy-source\z-anatomy-inventory.json"
+$Manifest = Join-Path $Root "tools\anatomy-source\upper-limb-manifest.json"
 $Url = "https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/master/Z-Anatomy.zip"
 $ExpectedSha256 = "E029688545627BD0214B269E1063143ABB580AAD72B2C2445D6D8A9A0D9DA736"
 $Blender = "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe"
@@ -39,9 +39,9 @@ if (-not (Test-Path $Blender)) {
     else { throw "Blender 4.5 was not found. Edit the Blender path in this script." }
 }
 
-Write-Host "Inspecting exact anatomical object names with Blender..."
-& $Blender --background $Blend --python (Join-Path $PSScriptRoot "inspect_z_anatomy.py") -- --output $Inventory
-if ($LASTEXITCODE -ne 0) { throw "Blender source inspection failed with exit code $LASTEXITCODE." }
+Write-Host "Building a compact manifest from actual upper-limb collection membership..."
+& $Blender --background $Blend --python (Join-Path $PSScriptRoot "build_upper_limb_manifest.py") -- --output $Manifest
+if ($LASTEXITCODE -ne 0) { throw "Blender upper-limb manifest build failed with exit code $LASTEXITCODE." }
 
-Write-Host "`nSource is verified and the inventory is ready:"
-Write-Host $Inventory
+Write-Host "`nCompact upper-limb manifest is ready:"
+Write-Host $Manifest
